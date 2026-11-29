@@ -92,7 +92,15 @@ Already ran `pip install "action-platform[mcp]"`? Skip `uv` and set `ACTION_PLAT
 node /path/to/action-platform-mcp/scripts/launch.js
 ```
 
-It prints what is missing and how to fix it. Install `uv` (see [Windows](#windows) or `curl -LsSf https://astral.sh/uv/install.sh | sh`), or set `ACTION_PLATFORM_MCP_COMMAND`, then reconnect with `/mcp`. If `node` itself is not found, install Node.js or use the `uvx` entry from [Any client](#any-client).
+It prints what is missing and how to fix it. The launcher tries, in order: `ACTION_PLATFORM_MCP_COMMAND`, `uvx`, `uv tool run`, a Python that can import `action_platform` (`py -3`, `python`, `python3`, then the Windows install folders) started with `-m action_platform.mcp`, `action-platform` on PATH, and `uvx` in well-known folders. If the server dies within 3 seconds, the launcher prints its error and names the launcher it used. Install `uv` (see [Windows](#windows) or `curl -LsSf https://astral.sh/uv/install.sh | sh`), or set `ACTION_PLATFORM_MCP_COMMAND`, then reconnect with `/mcp`. If `node` itself is not found, install Node.js or use the `uvx` entry from [Any client](#any-client).
+
+**`action-platform is installed without the MCP extra`.** `pip install action-platform` does not include the MCP server. Install the extra with the same Python the launcher names, then reconnect with `/mcp`:
+
+```bash
+python -m pip install "action-platform[mcp]"
+```
+
+**Windows: "An Application Control policy has blocked this file" (Smart App Control).** Windows refuses to run `action-platform.exe` and `uvx.exe`. The launcher does not need them when a Python with `action_platform` is installed: it runs `python -m action_platform.mcp`, which Smart App Control allows. Install the extra as above (`py -3 -m pip install "action-platform[mcp]"`), update the plugin with `/plugin`, and reconnect with `/mcp`. To force a launcher, set `ACTION_PLATFORM_MCP_COMMAND`, for example `py -3 -m action_platform.mcp`.
 
 ## Layout
 
@@ -102,7 +110,7 @@ It prints what is missing and how to fix it. Install `uv` (see [Windows](#window
 | `.claude-plugin/` | Claude Code plugin and marketplace manifests |
 | `.codex-plugin/`, `.agents/plugins/` | Codex plugin and marketplace manifests |
 | `.mcp.json` | the server entry the plugins reference |
-| `scripts/launch.js` | launcher the entry runs: finds `uvx`, fails with a fix when it cannot |
+| `scripts/launch.js` | launcher the entry runs: finds `uvx`, `uv` or a Python with `action_platform`, checks the `mcp` extra, fails with a fix when it cannot |
 | `test/` | launcher tests, run with `node --test test/launch.test.js` |
 | `.app.json` | app catalog metadata |
 
