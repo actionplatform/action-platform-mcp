@@ -1,11 +1,9 @@
 {
   "mcpServers": {
     "action-platform": {
-      "command": "uvx",
+      "command": "node",
       "args": [
-        "--from",
-        "action-platform[mcp]",
-        "action-platform-mcp"
+        "${CLAUDE_PLUGIN_ROOT}/scripts/launch.js"
       ],
       "env": {
         "ACTION_PLATFORM_TEMPLATES": "${ACTION_PLATFORM_TEMPLATES:-}"

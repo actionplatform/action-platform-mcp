@@ -46,11 +46,53 @@ action-platform mcp --http          # http://127.0.0.1:8765/mcp
 
 ### Any client
 
-Add to `.mcp.json`:
+Add to `.mcp.json` (needs [`uv`](https://docs.astral.sh/uv/)):
 
 ```json
 { "mcpServers": { "action-platform": { "command": "uvx", "args": ["--from", "action-platform[mcp]", "action-platform-mcp"] } } }
 ```
+
+Or point the client at the launcher shipped here, which finds `uvx` for you and explains what is missing when it cannot:
+
+```json
+{ "mcpServers": { "action-platform": { "command": "node", "args": ["/path/to/action-platform-mcp/scripts/launch.js"] } } }
+```
+
+### Launcher
+
+The Claude Code plugin starts the server through `scripts/launch.js` (needs Node.js, which Codex and most Claude Code installs already have). It takes the first of these that exists:
+
+1. `ACTION_PLATFORM_MCP_COMMAND`, a full command line such as `action-platform mcp` or `C:\Tools\uv\uvx.exe --from "action-platform[mcp]" action-platform-mcp`
+2. `uvx` on PATH
+3. `uv tool run` on PATH
+4. an installed `action-platform` (`pip install "action-platform[mcp]"`), run as `action-platform mcp`
+5. `uvx` in `~/.local/bin`, `~/.cargo/bin`, `%APPDATA%\Python\Python3*\Scripts` or `%LOCALAPPDATA%\Programs\Python\Python3*\Scripts`
+
+When none exists it writes what is missing and how to install it to stderr and exits non-zero. Codex and any other client that does not run the plugin's `.mcp.json` keep `uvx`; set `ACTION_PLATFORM_MCP_COMMAND` through the launcher, or put the full path to `uvx` in `command`.
+
+### Windows
+
+`uv` is not preinstalled on Windows. Install it so it lands on PATH, then restart the client:
+
+```powershell
+winget install astral-sh.uv
+# or
+powershell -c "irm https://astral.sh/uv/install.ps1 | iex"
+```
+
+`pip install uv` puts `uvx.exe` in `%APPDATA%\Python\Python3XX\Scripts`, which is not on PATH by default. The launcher finds it there; for other tools add that folder to PATH.
+
+Already ran `pip install "action-platform[mcp]"`? Skip `uv` and set `ACTION_PLATFORM_MCP_COMMAND=action-platform mcp`, or use `{"command": "action-platform", "args": ["mcp"]}` in `.mcp.json`.
+
+### Troubleshooting
+
+**`CONNECTION_CLOSED` / "Connection closed" in `/mcp`.** The server process did not start, almost always because the launcher was not found. Run the launcher by hand to see the real message:
+
+```bash
+node /path/to/action-platform-mcp/scripts/launch.js
+```
+
+It prints what is missing and how to fix it. Install `uv` (see [Windows](#windows) or `curl -LsSf https://astral.sh/uv/install.sh | sh`), or set `ACTION_PLATFORM_MCP_COMMAND`, then reconnect with `/mcp`. If `node` itself is not found, install Node.js or use the `uvx` entry from [Any client](#any-client).
 
 ## Layout
 
@@ -60,6 +102,8 @@ Add to `.mcp.json`:
 | `.claude-plugin/` | Claude Code plugin and marketplace manifests |
 | `.codex-plugin/`, `.agents/plugins/` | Codex plugin and marketplace manifests |
 | `.mcp.json` | the server entry the plugins reference |
+| `scripts/launch.js` | launcher the entry runs: finds `uvx`, fails with a fix when it cannot |
+| `test/` | launcher tests, run with `node --test test/launch.test.js` |
 | `.app.json` | app catalog metadata |
 
 ## Rules
