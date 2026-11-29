@@ -2,12 +2,19 @@
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { resolve, splitCommandLine, failureMessage, OVERRIDE } = require("../scripts/launch.js");
+const { resolve, candidates, preflight, splitCommandLine, failureMessage, OVERRIDE } = require("../scripts/launch.js");
 
-function ctx({ files = [], dirs = {}, vars = {}, platform = "linux", home = "/home/u" } = {}) {
+function ctx({ files = [], dirs = {}, vars = {}, platform = "linux", home = "/home/u", withPackage = [], withMcp = true } = {}) {
   const fold = (p) => (platform === "win32" ? p.toLowerCase() : p);
   const set = new Set(files.map(fold));
-  return { platform, vars, home, isFile: (p) => set.has(fold(p)), readdir: (p) => dirs[p] || [] };
+  const ok = new Set(withPackage.map(fold));
+  const probe = (command, args) => {
+    const code = args[args.length - 1];
+    const has = ok.has(fold(command));
+    const needsMcp = /\bmcp\b/.test(code);
+    return { status: has && (!needsMcp || withMcp) ? 0 : 1, stderr: "" };
+  };
+  return { platform, vars, home, isFile: (p) => set.has(fold(p)), readdir: (p) => dirs[p] || [], probe };
 }
 
 const SERVER = ["--from", "action-platform[mcp]", "action-platform-mcp"];
@@ -31,13 +38,19 @@ test("missing override does not fall back", () => {
   assert.match(failureMessage(r), /ACTION_PLATFORM_MCP_COMMAND/);
 });
 
-test("uvx before uv before installed binary", () => {
-  const files = ["/bin/uvx", "/bin/uv", "/bin/action-platform"];
-  assert.equal(resolve([], ctx({ files, vars: { PATH: "/bin" } })).source, "uvx");
-  const r = resolve([], ctx({ files: files.slice(1), vars: { PATH: "/bin" } }));
+test("uvx before uv before python before installed binary", () => {
+  const files = ["/bin/uvx", "/bin/uv", "/bin/python3", "/bin/action-platform"];
+  const withPackage = ["/bin/python3"];
+  const vars = { PATH: "/bin" };
+  assert.equal(resolve([], ctx({ files, vars, withPackage })).source, "uvx");
+  const r = resolve([], ctx({ files: files.slice(1), vars, withPackage }));
   assert.equal(r.source, "uv tool run");
   assert.deepEqual(r.args, ["tool", "run", ...SERVER]);
-  const last = resolve([], ctx({ files: files.slice(2), vars: { PATH: "/bin" } }));
+  const py = resolve([], ctx({ files: files.slice(2), vars, withPackage }));
+  assert.equal(py.source, "python");
+  assert.equal(py.command, "/bin/python3");
+  assert.deepEqual(py.args, ["-m", "action_platform.mcp"]);
+  const last = resolve([], ctx({ files: files.slice(3), vars, withPackage }));
   assert.equal(last.source, "action-platform");
   assert.deepEqual(last.args, ["mcp"]);
 });
@@ -104,4 +117,88 @@ test("splitCommandLine handles quotes", () => {
     "a b",
     "x",
   ]);
+});
+
+test("python without action_platform is skipped", () => {
+  const r = resolve([], ctx({ files: ["/bin/python3", "/bin/action-platform"], vars: { PATH: "/bin" } }));
+  assert.equal(r.source, "action-platform");
+});
+
+test("python server passes extra arguments through", () => {
+  const r = resolve(["--http"], ctx({ files: ["/bin/python"], withPackage: ["/bin/python"], vars: { PATH: "/bin" } }));
+  assert.deepEqual(r.args, ["-m", "action_platform.mcp", "--http"]);
+});
+
+test("windows prefers py -3 over a blocked action-platform.exe", () => {
+  const r = resolve(
+    [],
+    ctx({
+      platform: "win32",
+      vars: { PATH: "C:\\Windows;C:\\Scripts" },
+      files: ["C:\\Windows\\py.exe", "C:\\Scripts\\action-platform.exe"],
+      withPackage: ["C:\\Windows\\py.exe"],
+    }),
+  );
+  assert.equal(r.source, "python");
+  assert.deepEqual(r.args, ["-3", "-m", "action_platform.mcp"]);
+});
+
+test("windows finds python.exe under LOCALAPPDATA and APPDATA, newest first", () => {
+  const local = "C:\\Users\\u\\AppData\\Local";
+  const roaming = "C:\\Users\\u\\AppData\\Roaming";
+  const newest = `${local}\\Programs\\Python\\Python313\\python.exe`;
+  const older = `${roaming}\\Python\\Python311\\python.exe`;
+  const base = {
+    platform: "win32",
+    home: "C:\\Users\\u",
+    vars: { PATH: "C:\\Windows", LOCALAPPDATA: local, APPDATA: roaming },
+    dirs: { [`${local}\\Programs\\Python`]: ["Python313"], [`${roaming}\\Python`]: ["Python311"] },
+    files: [newest, older],
+  };
+  const both = candidates([], ctx({ ...base, withPackage: [newest, older] })).list.filter((c) => c.source === "python");
+  assert.deepEqual(both.map((c) => c.command), [`${roaming}\\Python\\Python311\\python.exe`, newest]);
+  const only = resolve([], ctx({ ...base, withPackage: [older] }));
+  assert.equal(only.command, older);
+});
+
+test("blocked exe stays a later candidate so spawn errors can fall through", () => {
+  const { list } = candidates(
+    [],
+    ctx({ files: ["/bin/python3", "/bin/action-platform", "/home/u/.local/bin/uvx"], withPackage: ["/bin/python3"], vars: { PATH: "/bin" } }),
+  );
+  assert.deepEqual(list.map((c) => c.source), ["python", "action-platform", "well-known uvx"]);
+});
+
+test("override does not add fall-through candidates", () => {
+  const { list } = candidates([], ctx({ files: ["/bin/uvx", "/opt/run"], vars: { PATH: "/bin", [OVERRIDE]: "/opt/run" } }));
+  assert.equal(list.length, 1);
+});
+
+test("preflight reports a missing mcp extra", () => {
+  const files = ["/bin/python3"];
+  const c = ctx({ files, withPackage: files, withMcp: false, vars: { PATH: "/bin" } });
+  const r = resolve([], c);
+  const message = preflight(r, c);
+  assert.equal(
+    message,
+    'action-platform is installed without the MCP extra: run  /bin/python3 -m pip install "action-platform[mcp]"  then reconnect with /mcp\n',
+  );
+});
+
+test("preflight passes with the extra and ignores non-python launchers", () => {
+  const files = ["/bin/python3", "/bin/uvx"];
+  const c = ctx({ files, withPackage: files, vars: { PATH: "/bin" } });
+  assert.equal(preflight(resolve([], ctx({ files: ["/bin/python3"], withPackage: files, vars: { PATH: "/bin" } })), c), null);
+  assert.equal(preflight(resolve([], c), c), null);
+});
+
+test("preflight names py -3 on windows", () => {
+  const c = ctx({
+    platform: "win32",
+    vars: { PATH: "C:\\Windows" },
+    files: ["C:\\Windows\\py.exe"],
+    withPackage: ["C:\\Windows\\py.exe"],
+    withMcp: false,
+  });
+  assert.match(preflight(resolve([], c), c), /run  py -3 -m pip install "action-platform\[mcp\]"/);
 });
