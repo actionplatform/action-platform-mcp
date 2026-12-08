@@ -1,0 +1,35 @@
+# Changelog
+
+## v0.4.0 — 2026-12-08
+
+### Features
+- **plugin:** publish the Claude plugin from a generated claude-plugin branch (#21) (#22)
+- **skills:** adopt-organization for import and CI connection
+- **skills:** manage-members for invitations and removals
+- **skills:** manage-access for the remote access_* tools
+- **skills:** platform-rules — git-flow always, tools only, ask before anything leaves the machine, stop on refusal
+- skills, plugin and marketplace manifests moved out of action-platform
+
+### Bug Fixes
+- **plugin:** prefer a Python with action_platform and pre-flight the mcp extra (#19)
+- **plugin:** launch the server through a resolver instead of a bare uvx
+
+### Docs
+- **readme:** Smart App Control and the mcp extra troubleshooting (#19)
+- **readme:** lead with what it does, how to install it and where it fits (#16)
+- **skills:** match the tools after platform 0.43
+- **skills:** GitHub access is part of the platform, from the organization's connection
+- **skills:** invitations are emailed when the platform has SMTP; import covers GitLab and Bitbucket
+- **skills:** owner and licence are the user's; repositories are private by default
+- **skills:** access reads the organization's connections; never ask for a token
+- **skills:** deploy checks readiness first and follows the job log
+- **skills:** access applies need a yes; manage-access in the layout
+- **skills:** deploy lands on a scope; readiness before a deploy; clouds from plugins
+- rules section and 14 skills
+- **skills:** every skill points at platform-rules
+- **skills:** add_app and init_app take a project on the hosted platform
+
+### Chores
+- **release:** 0.3.2
+- **release:** 0.3.1
+- plugin 0.2.0
