@@ -26,6 +26,8 @@
   ],
   "documentationUrl": "https://github.com/actionplatform/action-platform/blob/master/docs/use_mcp.md",
   "supportUrl": "https://github.com/actionplatform/action-platform/issues",
+  "privacyPolicyUrl": "https://actionplatform.io/privacy",
+  "termsOfServiceUrl": "https://actionplatform.io/terms",
   "icon": "./.claude-plugin/icon.png",
   "skills": "./skills/",
   "mcpServers": "./.mcp.json"

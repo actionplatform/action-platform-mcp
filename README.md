@@ -46,11 +46,11 @@ The Claude plugin directory reads a plugin from the root of a branch and accepts
 
 ```bash
 python3 scripts/claude_plugin.py build /tmp/claude-plugin     # build and validate locally
-python3 scripts/claude_plugin.py check /tmp/claude-plugin --listing   # also asks for the privacy and terms URLs
+python3 scripts/claude_plugin.py check /tmp/claude-plugin --listing   # also requires the privacy and terms URLs
 python3 scripts/claude_plugin.py drift                         # the Claude and Codex manifests agree on the version
 ```
 
-The directory build cannot use the Node launcher, so its server entry needs `uv` on the client's PATH. The privacy policy and terms URLs a directory listing asks for are not in the manifest yet; `check --listing` fails until they are.
+The directory build cannot use the Node launcher, so its server entry needs `uv` on the client's PATH. The manifest points the privacy policy and terms of service at `https://actionplatform.io/privacy` and `https://actionplatform.io/terms`.
 
 ### Codex
 

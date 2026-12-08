@@ -87,7 +87,12 @@ class BuiltTree(unittest.TestCase):
 
         self.assertIn("./skills/release: SKILL.md is missing", claude_plugin.check(self.tree))
 
+    def test_the_built_tree_passes_the_listing_check(self):
+        self.assertEqual(claude_plugin.check(self.tree, listing=True), [])
+
     def test_the_listing_urls_are_asked_only_on_request(self):
+        self.rewrite(privacyPolicyUrl="", termsOfServiceUrl="")
+
         self.assertEqual(claude_plugin.check(self.tree, listing=False), [])
         self.assertEqual(
             claude_plugin.check(self.tree, listing=True),
