@@ -18,3 +18,14 @@ jobs:
         with:
           node-version: 20
       - run: node --test test/launch.test.js
+
+  claude-plugin:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python3 -m unittest discover -s test -p "test_claude_plugin.py"
+      - run: python3 scripts/claude_plugin.py drift
+      - run: python3 scripts/claude_plugin.py build "$RUNNER_TEMP/claude-plugin"

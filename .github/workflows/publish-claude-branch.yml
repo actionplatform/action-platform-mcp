@@ -1,0 +1,51 @@
+name: publish claude-plugin
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - "skills/**"
+      - "directory/**"
+      - "LICENSE"
+      - ".claude-plugin/plugin.json"
+      - ".codex-plugin/plugin.json"
+      - "scripts/claude_plugin.py"
+      - ".github/workflows/publish-claude-branch.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: publish-claude-branch
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Versions agree
+        run: python3 scripts/claude_plugin.py drift
+
+      - name: Build and validate the tree
+        run: python3 scripts/claude_plugin.py build "$RUNNER_TEMP/claude-plugin"
+
+      - name: Push claude-plugin
+        env:
+          TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          cd "$RUNNER_TEMP/claude-plugin"
+          git init -q -b claude-plugin
+          git add -A
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -q -m "chore(plugin): build from ${SHA}"
+          git push --force "https://x-access-token:${TOKEN}@github.com/${REPOSITORY}.git" claude-plugin:refs/heads/claude-plugin
+          echo "claude-plugin updated from ${SHA}" >> "$GITHUB_STEP_SUMMARY"
