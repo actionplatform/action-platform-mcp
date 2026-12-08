@@ -40,6 +40,18 @@ action-platform mcp --http          # http://127.0.0.1:8765/mcp
 /plugin install action-platform@action-platform
 ```
 
+### Claude plugin directory
+
+The Claude plugin directory reads a plugin from the root of a branch and accepts only Markdown, JSON, YAML and images: no scripts, no symlinks, no `AGENTS.md`. A workflow builds that tree on every change to the default branch and force-pushes it to the `claude-plugin` branch: `skills/`, `LICENSE` and the files in `directory/` (manifest with listing metadata, icon, a `.mcp.json` that starts `uvx` directly, README), with the version of `.claude-plugin/plugin.json`. Submit that branch; never commit to it.
+
+```bash
+python3 scripts/claude_plugin.py build /tmp/claude-plugin     # build and validate locally
+python3 scripts/claude_plugin.py check /tmp/claude-plugin --listing   # also asks for the privacy and terms URLs
+python3 scripts/claude_plugin.py drift                         # the Claude and Codex manifests agree on the version
+```
+
+The directory build cannot use the Node launcher, so its server entry needs `uv` on the client's PATH. The privacy policy and terms URLs a directory listing asks for are not in the manifest yet; `check --listing` fails until they are.
+
 ### Codex
 
 `.codex-plugin/plugin.json` and `.agents/plugins/marketplace.json` describe the same plugin for Codex; point the client at this repository.
@@ -109,9 +121,11 @@ python -m pip install "action-platform[mcp]"
 | `skills/` | 17 skills: `platform-rules` (git-flow always, tools only, ask before anything leaves the machine, stop on refusal) and the tasks, preview first (`scaffold-project`, `install-platform`, `push-project`, `start-branch`, `open-pull-request`, `release`, `deploy`, `rollback`, `diagnose`, `add-cloud`, `add-service`, `edit-configuration`, `fix-gitflow`, `manage-access`, `manage-members`, `adopt-organization`) |
 | `.claude-plugin/` | Claude Code plugin and marketplace manifests |
 | `.codex-plugin/`, `.agents/plugins/` | Codex plugin and marketplace manifests |
+| `directory/` | what the Claude plugin directory build adds to `skills/`: manifest with listing metadata, icon, `.mcp.json`, README |
+| `scripts/claude_plugin.py` | builds and validates the `claude-plugin` branch tree, and checks the manifests' versions agree |
 | `.mcp.json` | the server entry the plugins reference |
 | `scripts/launch.js` | launcher the entry runs: finds `uvx`, `uv` or a Python with `action_platform`, checks the `mcp` extra, fails with a fix when it cannot |
-| `test/` | launcher tests, run with `node --test test/launch.test.js` |
+| `test/` | launcher tests (`node --test test/launch.test.js`) and `claude_plugin` tests (`python3 -m unittest discover -s test -p "test_claude_plugin.py"`) |
 | `.app.json` | app catalog metadata |
 
 ## Rules
