@@ -1,9 +1,11 @@
+import json
 import re
 import sys
 from pathlib import Path
 
 SKILLS = Path(__file__).resolve().parent.parent / "skills"
 TRIGGER = ("Use when", "Read before")
+DEPRECATED = json.loads((Path(__file__).parent / "deprecated_tools.json").read_text())
 
 
 def check(path):
@@ -24,6 +26,10 @@ def check(path):
 
     if "platform-rules" not in text and name != "platform-rules":
         problems.append("missing the platform-rules footer")
+
+    for old, new in DEPRECATED.items():
+        if re.search(rf"(?<![\w-]){re.escape(old)}(?![\w-])", text):
+            problems.append(f"deprecated tool name {old!r}: use {new!r}")
 
     return problems
 
