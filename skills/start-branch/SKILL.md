@@ -1,6 +1,6 @@
 ---
 name: start-branch
-description: Start work on a git-flow branch — pick the kind from what the user is doing, derive the code from the issue, let start_branch choose the base.
+description: Start work on a git-flow branch: pick the kind from what the user is doing, derive the code from the issue, let `start_branch` choose the base. Use when the user starts any change, fix or task, before editing files.
 ---
 
 # Starting a branch
@@ -11,6 +11,13 @@ Never work directly on `main`, `master` or `develop`; the hooks refuse it anyway
 2. Code is the issue or ticket the user named (`42`, `PROJ-123`). Ask when there is none — a branch without a code is not allowed.
 3. Slug is optional: two or three words, `start_branch` normalizes them.
 4. `start_branch`. It checks out `develop` (or the default branch when there is no develop; `main` for hotfix/release), pulls, creates and pushes. Hosted: the same tool acts on the platform's clone; `checkout_branch` switches it to an existing branch.
-5. Report branch and base. On this branch `release` cuts `X.Y.Z-rc.N` pre-releases for testing; the stable version comes after the merge into `main`. When the work is done, the open-pull-request skill closes the loop. A dirty tree or an existing name comes back as an error — relay it, do not stash or delete for the user.
+5. Report branch and base. On this branch `release` cuts `X.Y.Z-rc.N` pre-releases for testing; the stable version comes after the merge into `main`. When the work is done, the open-pull-request skill closes the loop. No issue yet: `create_issue` opens one on the app's repository and its `number` is the code. A dirty tree or an existing name comes back as an error — relay it, do not stash or delete for the user.
+
+## Example
+
+```
+User: "fix the login bug, issue 42"
+→ kind `bugfix`, code `42` → `start_branch(kind="bugfix", code="42", slug="login")` → report `bugfix/42-login` from `develop`.
+```
 
 Rules that always apply — git-flow, tools only, ask before it leaves the machine: see the `platform-rules` skill.

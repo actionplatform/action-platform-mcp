@@ -1,6 +1,6 @@
 ---
 name: manage-access
-description: Who has access to what on the organization's services — GitHub, built into the platform, and the services its plugins own (CI, error tracking, container host) — import first, audit the drift, then grant, revoke, offboard or sync with a dry run and an explicit yes. Remote server only.
+description: Who has access to what on the organization's services (GitHub, CI, error tracking, container host): import, audit drift, then grant, revoke, offboard or sync with a dry run and an explicit yes. Use when the user asks who can access something, onboards or offboards a person, or wants permissions aligned. Remote server only.
 ---
 
 # Managing access
@@ -19,5 +19,12 @@ Credentials come from the organization's connections, not from a pasted token: G
    - `access_sync` on an imported service — adds, changes and removes to close the drift; read every `remove` to the user before applying.
 5. `github_branch_protection` and `github_repo_settings` read, through the same GitHub connection, each repository's default-branch protection and settings (`repo` narrows to one); they only read and need `org.manage`.
 6. After an apply, report each change's `status`: `applied`, `refused` (the reason — the last administrator of a service is never removed), `failed` (the service's answer).
+
+## Example
+
+```
+User: "offboard ana@acme.com"
+→ `access_who(person="ana@acme.com")` → `access_offboard(person=…, apply=false)` → show every grant → yes → `access_offboard(apply=true)` → report each `status`.
+```
 
 Rules that always apply — tools only, ask before anything changes outside the machine, stop on refusal: see the `platform-rules` skill.

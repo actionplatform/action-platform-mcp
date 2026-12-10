@@ -1,6 +1,6 @@
 ---
 name: add-cloud
-description: Attach or switch the deploy target of a project with a cloud overlay — docker and aws/amplify from the templates, aws/lambda and other clouds from their plugins.
+description: Attach or switch the deploy target of a project with a cloud overlay (docker, aws/amplify, aws/lambda and other plugin clouds). Use when the user wants to deploy somewhere new, change cloud, or `project_info` shows no `[deploy] target`.
 ---
 
 # Adding a cloud
@@ -10,5 +10,12 @@ description: Attach or switch the deploy target of a project with a cloud overla
 3. If the overlay refuses the project (type or language unsupported), say which clouds do fit instead of retrying blindly.
 4. Files were written to the working tree, not committed. If the project is already under git-flow, this belongs on a branch (`start_branch` with kind `chore`), then a Conventional Commit such as `chore(deploy): add aws/lambda overlay`. On a hosted platform `commit_changes` does branch, commit, push and pull request in one call (`branch_kind="chore"`, `branch_code`, `pull_request=true`).
 5. Report what was added: `DEPLOY.md` explains setup; `requirements/` holds the least-privilege IAM policy for AWS clouds.
+
+## Example
+
+```
+User: "deploy this to AWS Lambda"
+→ `project_info` → `list_matrix` → `cloud_set(cloud="aws/lambda")` → on a `chore/<code>` branch commit `chore(deploy): add aws/lambda overlay`.
+```
 
 Rules that always apply — git-flow, tools only, ask before it leaves the machine: see the `platform-rules` skill.
