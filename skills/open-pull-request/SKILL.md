@@ -1,6 +1,6 @@
 ---
 name: open-pull-request
-description: Turn the current branch into a pull request — audit git-flow, preview target, title and body, open it only after the user approves.
+description: Turn the current branch into a pull request: audit git-flow, preview target, title and body, open it only after the user approves. Use when work on a branch is done and the user says open a PR, send for review or merge.
 ---
 
 # Opening a pull request
@@ -9,6 +9,14 @@ description: Turn the current branch into a pull request — audit git-flow, pre
 2. Show head → base, the title and the body. Adjust `title` or `base` on request; `base` must still be allowed by git-flow.
 3. On approval, `open_pull_request` with the same arguments (`draft=true` when the user wants a draft). The branch is pushed first if it is not on origin yet. A pull request that already exists for the branch is returned instead of failing.
 4. Report the URL. CI runs `code-quality`, `commits`, `gitflow` and `trivy` on it.
-5. For `release`/`hotfix` branches, remind the user a second PR into `develop` follows after the first merges, and that the stable release is cut from `main` after that.
+5. Hosted: `merge_pull_request` merges it once CI is green, reviews are in, it is not a draft and git-flow passes; it defaults to a dry run and needs `app.release`. Ask before the real merge.
+6. For `release`/`hotfix` branches, remind the user a second PR into `develop` follows after the first merges, and that the stable release is cut from `main` after that.
+
+## Example
+
+```
+User: "open the PR"
+→ `propose_pull_request` → show `feature/42-login` → `develop`, title, body → yes → `open_pull_request` → report URL.
+```
 
 Rules that always apply — git-flow, tools only, ask before it leaves the machine: see the `platform-rules` skill.

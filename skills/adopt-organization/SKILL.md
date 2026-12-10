@@ -1,6 +1,6 @@
 ---
 name: adopt-organization
-description: Bring a GitHub organization onto a hosted platform — preview, import what the user picks, follow the job, then connect each app's existing pipeline. Remote server only.
+description: Bring a GitHub organization onto a hosted platform: preview, import what the user picks, follow the job, connect each app's pipeline. Use when the user wants to import repositories, teams and people from GitHub, or connect existing Jenkins, GitHub Actions or GitLab CI. Remote server only.
 ---
 
 # Adopting an organization
@@ -17,5 +17,12 @@ Remote server (`action-platform mcp --remote`). Importing and connecting CI serv
    - A release the pipeline already shipped: `record_deployment` (the deploy skill).
    - A private repository whose clone answers 401: `set_app_host` with the right code host.
 6. Imported repositories without `platform.toml` are apps but not on the platform's rules yet. List them and say the platform files are installed one app at a time from the web app.
+
+## Example
+
+```
+User: "import our GitHub org"
+→ `whoami` → `list_import_organizations` → `preview_organization_import` → user picks → `import_organization` → `job_status` until `done` → `set_app_ci` per app.
+```
 
 Rules that always apply — tools only, ask before anything leaves the machine, stop on refusal: see the `platform-rules` skill.

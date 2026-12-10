@@ -28,4 +28,5 @@ jobs:
           python-version: "3.13"
       - run: python3 -m unittest discover -s test -p "test_claude_plugin.py"
       - run: python3 scripts/claude_plugin.py drift
+      - run: python3 scripts/check_skills.py
       - run: python3 scripts/claude_plugin.py build "$RUNNER_TEMP/claude-plugin"
