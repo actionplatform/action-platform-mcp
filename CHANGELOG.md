@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.5.1 — 2026-12-10
+
+### Bug Fixes
+- **skills:** use the canonical resource_verb tool names and the current tool behaviour (#36) (#37)
+
+### Chores
+- **release:** bump the plugin manifests to 0.5.0 (#35) (#35)
+
 ## v0.5.0 — 2026-12-10
 
 ### Features
