@@ -96,6 +96,20 @@ powershell -c "irm https://astral.sh/uv/install.ps1 | iex"
 
 Already ran `pip install "action-platform[mcp]"`? Skip `uv` and set `ACTION_PLATFORM_MCP_COMMAND=action-platform mcp`, or use `{"command": "action-platform", "args": ["mcp"]}` in `.mcp.json`.
 
+### Loading the plugin
+
+A client reads its MCP configuration when a session starts. After `/plugin install`, or after a change to the launcher's environment such as `ACTION_PLATFORM_MCP_COMMAND`, the tools show up in a new session: close the client and open it again.
+
+Check that the client reached the server, with the name `claude mcp list` prints for it:
+
+```bash
+claude mcp get <name>      # scope, command, and whether the client reached the server
+```
+
+`Status: ✓ Connected` means the server started and answered; a failure names the command that did not start, and [Troubleshooting](#troubleshooting) says what to do with it. Inside a session `/mcp` lists the servers and reconnects one that failed.
+
+The server does not send `notifications/tools/list_changed`: it assembles its tools once, when it starts, and never changes them afterwards. Tools of a plugin installed with `action-platform plugin install` appear after the server restarts, which a new session does. The same note is in [use_mcp.md](https://github.com/actionplatform/action-platform/blob/master/docs/use_mcp.md#loading-the-server).
+
 ### Troubleshooting
 
 **`CONNECTION_CLOSED` / "Connection closed" in `/mcp`.** The server process did not start, almost always because the launcher was not found. Run the launcher by hand to see the real message:
