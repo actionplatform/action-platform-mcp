@@ -1,5 +1,18 @@
 # Changelog
 
+## v0.5.0 — 2026-12-10
+
+### Features
+- **skills:** add skills for the uncovered MCP domains (#28) (#32)
+- **skills:** add triggers, examples and freeze handling to existing skills (#29) (#31)
+
+### Docs
+- **readme:** document hosted mode, the skills and example prompts (#30) (#33)
+- say the plugin's server loads in a new session and how to check it (#26) (#27)
+
+### Chores
+- **release:** bump the plugin manifests to 0.4.0 (#24) (#25)
+
 ## v0.4.0 — 2026-12-08
 
 ### Features
