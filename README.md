@@ -15,12 +15,12 @@
 
 ---
 
-An agent with access to your repositories and your cloud can do a week of platform work in a minute — and skip every rule while doing it. This repository puts the [Action Platform](https://github.com/actionplatform/action-platform) MCP server inside AI coding clients: Claude Code, Codex, Cursor and anything else that speaks MCP, together with 17 skills that make the agent follow git-flow, reach the platform only through its tools, preview first and ask before anything leaves the machine.
+An agent with access to your repositories and your cloud can do a week of platform work in a minute — and skip every rule while doing it. This repository puts the [Action Platform](https://github.com/actionplatform/action-platform) MCP server inside AI coding clients: Claude Code, Codex, Cursor and anything else that speaks MCP, together with 27 skills that make the agent follow git-flow, reach the platform only through its tools, preview first and ask before anything leaves the machine.
 
 ## What you get
 
-- **The platform as tools.** The MCP server's operations — scaffold, branch, pull request, release, readiness, deploy, rollback, diagnose, access and members — available to the agent, locally or against your hosted platform.
-- **17 skills.** `platform-rules` (git-flow always, tools only, ask before anything leaves the machine, stop on refusal) and one per task, each previewing before it acts. See [Layout](#layout).
+- **The platform as tools.** The MCP server's operations — scaffold, branch, pull request, merge, release, readiness, deploy, rollback, diagnose, access, members and teams, approvals and freezes, CI, security, insights — available to the agent, locally or against your hosted platform.
+- **27 skills.** `platform-rules` (git-flow always, tools only, ask before anything leaves the machine, stop on refusal) and one per task, each with a "Use when…" trigger, a procedure, an example and a preview before it acts. See [Skills](#skills).
 - **Manifests for each client.** Claude Code plugin and marketplace, Codex plugin and marketplace, and the `.mcp.json` entry every other client reads.
 
 ## Install
@@ -128,11 +128,71 @@ python -m pip install "action-platform[mcp]"
 
 **Windows: "An Application Control policy has blocked this file" (Smart App Control).** Windows refuses to run `action-platform.exe` and `uvx.exe`. The launcher does not need them when a Python with `action_platform` is installed: it runs `python -m action_platform.mcp`, which Smart App Control allows. Install the extra as above (`py -3 -m pip install "action-platform[mcp]"`), update the plugin with `/plugin`, and reconnect with `/mcp`. To force a launcher, set `ACTION_PLATFORM_MCP_COMMAND`, for example `py -3 -m action_platform.mcp`.
 
+## Local and hosted mode
+
+The server runs in two modes, and a skill says which one it needs.
+
+- **Local** (`action-platform mcp`): acts on the repository in the current directory. Scaffold, branch, release, deploy and rollback run from this machine.
+- **Hosted** (`action-platform mcp --remote`): acts on the apps of your platform, with your role and your token's scope. Members, teams, access, approvals, freezes, CI, security, insights and import need it.
+
+The plugin's `.mcp.json` starts the local server. For hosted mode log in once, then add a second entry that appends `--remote` (the launcher passes extra arguments to the server):
+
+```bash
+action-platform login <server>
+```
+
+```json
+{ "mcpServers": { "action-platform-remote": { "command": "node", "args": ["/path/to/action-platform-mcp/scripts/launch.js", "--remote"] } } }
+```
+
+With `uvx` only: `{"command": "uvx", "args": ["--from", "action-platform[mcp]", "action-platform-mcp", "--remote"]}`. In a session, start with `whoami`: it shows the organization, the role and what the token may do. A call the token cannot make is refused with the missing permission; the agent reports it and stops.
+
+## Skills
+
+| Skill | Use it to | Mode |
+|---|---|---|
+| `platform-rules` | the rules every task follows | both |
+| `orient` | find who you are, what is reachable and what you may do | hosted |
+| `scaffold-project` | create a project from the templates matrix | local |
+| `install-platform` | bring an existing repository onto the platform | both |
+| `adopt-app` | preview and adopt one repository | hosted |
+| `adopt-organization` | import a GitHub organization and connect its pipelines | hosted |
+| `push-project` | create the remote repository and push | local |
+| `start-branch` | start a git-flow branch | both |
+| `open-pull-request` | audit, preview and open a pull request | both |
+| `merge-and-sync` | merge a pull request, sync develop, branch protection | hosted |
+| `fix-gitflow` | repair a branch that breaks git-flow | both |
+| `release` | preview and cut a version | both |
+| `release-notes` | release notes and readiness fixes | hosted |
+| `add-cloud` | attach or switch the deploy target | both |
+| `add-service` | add a database or storage | both |
+| `edit-configuration` | change `platform.toml` on a hosted app | hosted |
+| `deploy` | ship a release to a scope | both |
+| `rollback` | return to a previous version | both |
+| `diagnose` | check health, status and URL | both |
+| `approvals-and-freezes` | understand and decide a held change | hosted |
+| `ci-failures` | read and fix a failed CI run | hosted |
+| `ai-fix` | run Fix with AI on a failed CI run or vulnerabilities | hosted |
+| `security` | vulnerabilities, scans and fix pull requests | hosted |
+| `insights` | delivery and risk metrics | hosted |
+| `manage-access` | who has access to the organization's services | hosted |
+| `manage-members` | invite, roles, remove | hosted |
+| `manage-teams` | teams, projects and team roles | hosted |
+
+## Try these prompts
+
+- "Create a FastAPI service called orders deployed on AWS Lambda."
+- "What would the next release look like?"
+- "Why did the deploy stop?" — the agent reads the freeze or the approval that holds it.
+- "Which vulnerabilities run in production, and open a fix?"
+- "Who can access the payments repositories?"
+- "How are we shipping this month?"
+
 ## Layout
 
 | Path | What |
 |---|---|
-| `skills/` | 17 skills: `platform-rules` (git-flow always, tools only, ask before anything leaves the machine, stop on refusal) and the tasks, preview first (`scaffold-project`, `install-platform`, `push-project`, `start-branch`, `open-pull-request`, `release`, `deploy`, `rollback`, `diagnose`, `add-cloud`, `add-service`, `edit-configuration`, `fix-gitflow`, `manage-access`, `manage-members`, `adopt-organization`) |
+| `skills/` | 27 skills, listed in [Skills](#skills) |
 | `.claude-plugin/` | Claude Code plugin and marketplace manifests |
 | `.codex-plugin/`, `.agents/plugins/` | Codex plugin and marketplace manifests |
 | `directory/` | what the Claude plugin directory build adds to `skills/`: manifest with listing metadata, icon, `.mcp.json`, README |
