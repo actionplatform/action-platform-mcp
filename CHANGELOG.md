@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.6.0 — 2026-12-11
+
+### Docs
+- **skills:** sync the skills, README and AGENTS.md with MCP 0.82.0 (#40) (#41)
+
+### Chores
+- **release:** bump the plugin manifests to 0.5.1 (#39) (#39)
+
 ## v0.5.1 — 2026-12-10
 
 ### Bug Fixes
