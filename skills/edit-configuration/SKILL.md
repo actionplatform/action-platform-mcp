@@ -11,7 +11,8 @@ Remote only (`action-platform mcp --remote`). Every edit lands in the platform's
 2. Read before writing: `apps_manifest` for `platform.toml`, `templates_list` for the clouds and services that fit the app's `type` and `language` (each entry names its `source`).
 3. Make the change: `apps_configure` with the full file, `apps_cloud` with the target (and `source` for a custom repository), or `apps_service` with name and provider. Several edits can precede one commit.
 4. `branches_commit` with a Conventional Commit message. On `main`, `master` or `develop` pass `branch_kind` (`chore` for configuration) and `branch_code` — the changes move to `<kind>/<code>` — and `pull_request=true` to push and open the PR. On a work branch the commit is pushed; open the PR with the open-pull-request skill when the work is done.
-5. Report the branch, the commit sha and the pull request URL. The role must allow `app.configure`; a refused call names the missing permission.
+5. `apps_apply` (`project`, `app`, optional `overlay`, `mode`, `release`, `scope`) is the web app's Apply dialog: it applies a deploy target's overlay and starts a change run that opens an issue, commits on `chore/<issue>-<slug>` and opens the pull request. `manual` stops there (merge with `pull_requests_merge`, then `releases_create`, `deployments_create`); `automatic` merges it through the same gates and with `release` cuts a patch release, then with `scope` deploys it once readiness passes. It needs `app.configure` and `app.flow`, and `app.release` for `automatic` or `release`. `apps_change` (`run_id`) reads how the run stands. Show what it will do and wait for a yes.
+6. Report the branch, the commit sha and the pull request URL. The role must allow `app.configure`; a refused call names the missing permission.
 
 ## Example
 

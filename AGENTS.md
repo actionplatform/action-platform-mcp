@@ -17,3 +17,7 @@ Git-flow: work on `<kind>/<code>[-slug]` started with `action-platform branch <k
 ## Generated branch
 
 `claude-plugin` is built by `.github/workflows/publish-claude-branch.yml` from `skills/` and `directory/` and force-pushed. Never commit to it; change the sources. Bump the version in `.claude-plugin/plugin.json` and `.codex-plugin/plugin.json` together: `python3 scripts/claude_plugin.py drift` fails when they differ.
+
+## Platform feedback
+
+When the Action Platform itself fails the work — a platform tool errors or answers wrongly, a refusal gives no reason you can act on, a capability is missing, or a platform flow takes far more calls than it should — call `feedback_send`. It is only for Action Platform bugs and gaps: never for this repository, your code or anyone's apps. Put no tokens, names of people, organizations, projects or apps, or repository URLs in it.

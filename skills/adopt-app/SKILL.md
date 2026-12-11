@@ -12,7 +12,7 @@ Remote server. For a whole GitHub organization use the adopt-organization skill.
 3. `projects_plan` (`job` defaults to the newest) — per app the state (`missing`, `installed`, `update`, `pr_open`, `failed`), the files created and kept, the warnings, the CI detected, and for `update` each changed setting. Show it.
 4. Warn what changes for the team: Conventional Commits, `<kind>/<code>` branches, no direct commits on protected branches.
 5. `apps_adopt` with the app `id` returns the brief that makes any coding agent install the platform locally with the CLI and bring it back through git-flow. Or, hosted, `apps_add` with `install_type` and `install_ci`, then `branches_commit` on a `chore/<code>` branch with `pull_request=true` (install-platform skill).
-6. A private repository whose clone answers 401: `set_app_host` with the right code host, then `test_connection`; `connection_fix_prompt` explains a failing one.
+6. A private repository whose clone answers 401: `list_hosts`, then `set_app_host` with the right code host (needs `project.manage`).
 
 ## Example
 

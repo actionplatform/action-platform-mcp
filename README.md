@@ -15,12 +15,12 @@
 
 ---
 
-An agent with access to your repositories and your cloud can do a week of platform work in a minute — and skip every rule while doing it. This repository puts the [Action Platform](https://github.com/actionplatform/action-platform) MCP server inside AI coding clients: Claude Code, Codex, Cursor and anything else that speaks MCP, together with 27 skills that make the agent follow git-flow, reach the platform only through its tools, preview first and ask before anything leaves the machine.
+An agent with access to your repositories and your cloud can do a week of platform work in a minute — and skip every rule while doing it. This repository puts the [Action Platform](https://github.com/actionplatform/action-platform) MCP server inside AI coding clients: Claude Code, Codex, Cursor and anything else that speaks MCP, together with 32 skills that make the agent follow git-flow, reach the platform only through its tools, preview first, ask before anything leaves the machine and report the platform's own bugs and gaps back to its makers.
 
 ## What you get
 
-- **The platform as tools.** The MCP server's operations — scaffold, branch, pull request, merge, release, readiness, deploy, rollback, diagnose, access, members and teams, approvals and freezes, CI, security, insights — available to the agent, locally or against your hosted platform.
-- **27 skills.** `platform-rules` (git-flow always, tools only, ask before anything leaves the machine, stop on refusal) and one per task, each with a "Use when…" trigger, a procedure, an example and a preview before it acts. See [Skills](#skills).
+- **The platform as tools.** The MCP server's operations — scaffold, branch, pull request, merge, release, readiness, deploy, rollback, diagnose, access, members and teams, approvals and freezes, CI, security, hub, context, logs and metrics — available to the agent, locally or against your hosted platform.
+- **32 skills.** `platform-rules` (git-flow always, tools only, ask before anything leaves the machine, stop on refusal) and one per task, each with a "Use when…" trigger, a procedure, an example and a preview before it acts. See [Skills](#skills).
 - **Manifests for each client.** Claude Code plugin and marketplace, Codex plugin and marketplace, and the `.mcp.json` entry every other client reads.
 
 ## Install
@@ -145,7 +145,7 @@ action-platform login <server>
 { "mcpServers": { "action-platform-remote": { "command": "node", "args": ["/path/to/action-platform-mcp/scripts/launch.js", "--remote"] } } }
 ```
 
-With `uvx` only: `{"command": "uvx", "args": ["--from", "action-platform[mcp]", "action-platform-mcp", "--remote"]}`. In a session, start with `whoami`: it shows the organization, the role and what the token may do. A call the token cannot make is refused with the missing permission; the agent reports it and stops.
+With `uvx` only: `{"command": "uvx", "args": ["--from", "action-platform[mcp]", "action-platform-mcp", "--remote"]}`. In a session, start with `organizations_whoami`: it shows the organization, the role and what the token may do (`capabilities` lists every tool by domain). Tools are named `resource_verb`; the older names still answer as deprecated aliases. `--toolsets` (a comma-separated list of `orient`, `organization`, `apps`, `git_flow`, `release`, `deploy`, `ci`, `access`, `security`, `hub`, `observe`) loads only those domains plus orientation, and several `--profile` flags let one server act on several platforms, every remote tool then taking a `profile`. Release, deploy, rollback, merge and the other changes that leave the machine are dry runs until called with `dry_run=false`; the token's scope is `read`, `write`, `release` or `admin`. A call the token cannot make is refused with the missing permission; the agent reports it and stops.
 
 ## Skills
 
@@ -153,6 +153,7 @@ With `uvx` only: `{"command": "uvx", "args": ["--from", "action-platform[mcp]", 
 |---|---|---|
 | `platform-rules` | the rules every task follows | both |
 | `orient` | find who you are, what is reachable and what you may do | hosted |
+| `capabilities` | find the tool for a task and check the server (`capabilities`, `mcp_doctor`) | both |
 | `scaffold-project` | create a project from the templates matrix | local |
 | `install-platform` | bring an existing repository onto the platform | both |
 | `adopt-app` | preview and adopt one repository | hosted |
@@ -175,6 +176,10 @@ With `uvx` only: `{"command": "uvx", "args": ["--from", "action-platform[mcp]", 
 | `ai-fix` | run Fix with AI on a failed CI run or vulnerabilities | hosted |
 | `security` | vulnerabilities, scans and fix pull requests | hosted |
 | `insights` | delivery and risk metrics | hosted |
+| `observability` | logs, metrics, traces and alerts of a deployed app | hosted |
+| `hub` | search, publish and install skills, plugins and assets | hosted |
+| `context` | read and keep the team's notes on an app or project | hosted |
+| `send-feedback` | report a platform bug or gap with `feedback_send` | hosted |
 | `manage-access` | who has access to the organization's services | hosted |
 | `manage-members` | invite, roles, remove | hosted |
 | `manage-teams` | teams, projects and team roles | hosted |
@@ -187,12 +192,14 @@ With `uvx` only: `{"command": "uvx", "args": ["--from", "action-platform[mcp]", 
 - "Which vulnerabilities run in production, and open a fix?"
 - "Who can access the payments repositories?"
 - "How are we shipping this month?"
+- "Is prod erroring? Show the last hour of logs."
+- "Find the pdf skill the organization published and install it."
 
 ## Layout
 
 | Path | What |
 |---|---|
-| `skills/` | 27 skills, listed in [Skills](#skills) |
+| `skills/` | 32 skills, listed in [Skills](#skills) |
 | `.claude-plugin/` | Claude Code plugin and marketplace manifests |
 | `.codex-plugin/`, `.agents/plugins/` | Codex plugin and marketplace manifests |
 | `directory/` | what the Claude plugin directory build adds to `skills/`: manifest with listing metadata, icon, `.mcp.json`, README |
@@ -202,11 +209,15 @@ With `uvx` only: `{"command": "uvx", "args": ["--from", "action-platform[mcp]", 
 | `test/` | launcher tests (`node --test test/launch.test.js`) and `claude_plugin` tests (`python3 -m unittest discover -s test -p "test_claude_plugin.py"`) |
 | `.app.json` | app catalog metadata |
 
+## Platform feedback
+
+When the Action Platform itself fails the agent — a platform tool errors or answers wrongly, a refusal gives no reason it can act on, a capability is missing, or a flow takes far more calls than it should — the agent calls `feedback_send` (the [`send-feedback`](skills/send-feedback/SKILL.md) skill). The tool files an issue on the platform's own repository, so it is only for Action Platform bugs and gaps: never for the agent's project, its code or the user's apps, and the text carries no tokens, names of people, organizations, projects or apps, or repository URLs.
+
 ## Rules
 
 Every skill follows [`skills/platform-rules`](skills/platform-rules/SKILL.md): git-flow always, the platform only through the tools (never its API or the code host directly), an explicit yes before anything leaves the machine, stop on refusal. The MCP server states the same rules in its instructions.
 
-Tools, prompts, local vs remote mode and permissions: [docs/use_mcp.md](https://github.com/actionplatform/action-platform/blob/master/docs/use_mcp.md) in the main repository.
+Tools, prompts, local vs remote mode, toolsets, profiles and permissions: [docs/use_mcp.md](https://github.com/actionplatform/action-platform/blob/master/docs/use_mcp.md) in the main repository.
 
 ## How it fits in Action Platform
 

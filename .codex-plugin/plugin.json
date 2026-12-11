@@ -36,7 +36,8 @@
     "defaultPrompt": [
       "Create a FastAPI service called orders deployed on AWS Lambda.",
       "What would the next release look like?",
-      "Why did the deploy stop?"
+      "Why did the deploy stop?",
+      "Is prod erroring? Show the last hour of logs."
     ]
   }
 }
