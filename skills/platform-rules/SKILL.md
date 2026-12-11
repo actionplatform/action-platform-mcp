@@ -24,12 +24,16 @@ They hold on the local server (`action-platform mcp`) and the hosted one (`--rem
 ## Ask before it leaves the machine
 
 - Show what will happen and wait for an explicit yes before: `projects_push`, `pull_requests_open`, `releases_create` with `dry_run=false`, `deployments_create` with `dry_run=false`, `deployments_rollback`, `apps_remove`, `projects_delete`, anything with `repository=true` / `repositories=true` (irreversible), `apps_init` (creates a repository at once), and any `access_grant`, `access_revoke`, `access_offboard` or `access_sync` with `apply=true`.
-- Dry runs first: `releases_create`, `deployments_create` and `projects_install` default to them; show the result, then call again.
+- Dry runs first: `releases_create`, `deployments_create`, `deployments_rollback`, `pull_requests_merge`, `branches_sync`, `releases_notes`, `apps_remove`, `apps_move`, `hub_publish`, `hub_install` and `projects_install` default to them, and the `access_*` and `security_configure` changes stay one until `apply` is true; show the result, then call again.
 - Never chain a preview and its real run in the same turn.
+
+## Platform feedback
+
+- When the Action Platform itself fails the work — a platform tool errors unexpectedly or answers wrongly, a refusal gives no reason the agent can act on, a capability is missing, or a platform flow takes far more calls than it should — call `feedback_send` (the send-feedback skill). It is for the platform's own bugs and gaps, never for the agent's project, its code or the user's apps, and the text carries no tokens, names of people, organizations, projects or apps, or repository URLs.
 
 ## Refusals
 
-- When a tool refuses — missing permission, scope, reach, a git-flow violation, an unknown app — report the reason it gives and stop. Do not try another tool, another token or a direct call to get around it; say what role or scope would be needed (`organizations_whoami` tells) and let the user decide.
+- When a tool refuses — missing permission, scope, reach, a git-flow violation, an unknown app — report the reason it gives and stop. Do not try another tool, another token or a direct call to get around it; say what role or scope would be needed (`organizations_whoami` tells) and let the user decide. A refusal that is the platform misbehaving rather than a rule working is feedback, not a reason to look for another way.
 
 ## Check yourself
 

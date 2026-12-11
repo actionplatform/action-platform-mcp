@@ -12,7 +12,8 @@ Remote server; needs `team.manage` or `project.manage` and a token not limited t
 3. `teams_add` with `team_id`, `user_id` (from `members_list`) and the team `role`; `teams_role` changes it; `teams_remove` takes them off (they stay in the organization).
 4. `projects_assign` with `project_id` and `team_id` gives a team the project. Show team, project and role, wait for a yes. A team membership change can be held for approval: see the approvals-and-freezes skill.
 5. Inviting people to the organization is the manage-members skill; their access on GitHub, CI and other services is manage-access.
-6. A refusal names the missing permission: relay it and stop.
+6. `apps_move` (`project`, `id` or `ids`) moves apps into another project of the organization: a dry run by default, showing each app's project before and after; `dry_run=false` moves, with `project.manage` on the source and the target. Only the project changes: releases, scopes, deployments and the rest stay. Show the dry run and wait for a yes.
+7. A refusal names the missing permission: relay it and stop.
 
 ## Example
 

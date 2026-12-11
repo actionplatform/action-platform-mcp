@@ -13,7 +13,8 @@ Remote server. Scanning needs `app.sync`; the fix pull request needs `app.flow`.
 4. `security_fix` (`filter`, `vuln`, `app`) returns the brief that makes any coding agent fix them, for a finding the dependency bump cannot fix.
 5. `security_open` with the `project` and `app` opens the pull request on its code host with the vulnerable dependencies bumped and lockfiles regenerated; an open fix pull request is returned as it is, otherwise the platform opens one and the answer names it and what was left unfixed. Show what it will do and wait for a yes.
 6. What the bump cannot fix goes to the ai-fix skill (`pull_requests_fix`, `kind=security`).
-7. A secret found in code is already exposed: tell the user to revoke it first; a pull request only removes it from the tree.
+7. `security_settings` and `security_branches` (needs `org.manage`) read repository settings and default-branch protection through the connected code host (`host`: `github`, `gitlab` or `bitbucket`). `security_configure` turns `delete_branch_on_merge` and `allow_auto_merge` on or off across the repositories, a dry run until `apply` is true and held for approval when the repository-settings policy is on. `security_defaults` reads and `security_standardize` replaces the organization's default written on a repository when its app is added or imported; existing repositories keep theirs. Show the dry run and wait for a yes before `apply`.
+8. A secret found in code is already exposed: tell the user to revoke it first; a pull request only removes it from the tree.
 
 ## Example
 
