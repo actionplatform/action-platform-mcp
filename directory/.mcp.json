@@ -2,7 +2,7 @@
   "mcpServers": {
     "action-platform": {
       "command": "uvx",
-      "args": ["--from", "action-platform[mcp]>=0.86.0", "action-platform-mcp"]
+      "args": ["--from", "action-platform[mcp]>=0.85.1", "action-platform-mcp"]
     }
   }
 }

@@ -61,7 +61,7 @@ The directory build cannot use the Node launcher, so its server entry needs `uv`
 Add to `.mcp.json` (needs [`uv`](https://docs.astral.sh/uv/)):
 
 ```json
-{ "mcpServers": { "action-platform": { "command": "uvx", "args": ["--from", "action-platform[mcp]>=0.86.0", "action-platform-mcp"] } } }
+{ "mcpServers": { "action-platform": { "command": "uvx", "args": ["--from", "action-platform[mcp]>=0.85.1", "action-platform-mcp"] } } }
 ```
 
 Or point the client at the launcher shipped here, which finds `uvx` for you and explains what is missing when it cannot:

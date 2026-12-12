@@ -181,7 +181,7 @@ test("preflight reports a missing mcp extra", () => {
   const message = preflight(r, c);
   assert.equal(
     message,
-    'action-platform is installed without the MCP extra: run  /bin/python3 -m pip install "action-platform[mcp]>=0.86.0"  then reconnect with /mcp\n',
+    'action-platform is installed without the MCP extra: run  /bin/python3 -m pip install "action-platform[mcp]>=0.85.1"  then reconnect with /mcp\n',
   );
 });
 
@@ -200,7 +200,7 @@ test("preflight names py -3 on windows", () => {
     withPackage: ["C:\\Windows\\py.exe"],
     withMcp: false,
   });
-  assert.match(preflight(resolve([], c), c), /run  py -3 -m pip install "action-platform\[mcp\]>=0\.86\.0"/);
+  assert.match(preflight(resolve([], c), c), /run  py -3 -m pip install "action-platform\[mcp\]>=0\.85\.1"/);
 });
 
 test("uvx asks for a minimum library so a stale cached one is replaced", () => {

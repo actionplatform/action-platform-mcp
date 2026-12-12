@@ -6,7 +6,7 @@ const os = require("node:os");
 const path = require("node:path");
 const { spawn, spawnSync } = require("node:child_process");
 
-const MIN_LIBRARY = "0.86.0";
+const MIN_LIBRARY = "0.85.1";
 const SPEC = `action-platform[mcp]>=${MIN_LIBRARY}`;
 const ENTRY = "action-platform-mcp";
 const OVERRIDE = "ACTION_PLATFORM_MCP_COMMAND";
