@@ -2,7 +2,7 @@
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { resolve, candidates, preflight, splitCommandLine, failureMessage, OVERRIDE } = require("../scripts/launch.js");
+const { resolve, candidates, preflight, splitCommandLine, failureMessage, childEnv, OVERRIDE, SPEC, MIN_LIBRARY } = require("../scripts/launch.js");
 
 function ctx({ files = [], dirs = {}, vars = {}, platform = "linux", home = "/home/u", withPackage = [], withMcp = true } = {}) {
   const fold = (p) => (platform === "win32" ? p.toLowerCase() : p);
@@ -17,7 +17,7 @@ function ctx({ files = [], dirs = {}, vars = {}, platform = "linux", home = "/ho
   return { platform, vars, home, isFile: (p) => set.has(fold(p)), readdir: (p) => dirs[p] || [], probe };
 }
 
-const SERVER = ["--from", "action-platform[mcp]", "action-platform-mcp"];
+const SERVER = ["--from", SPEC, "action-platform-mcp"];
 
 test("override wins over everything", () => {
   const r = resolve([], ctx({ files: ["/bin/uvx", "/opt/x/run"], vars: { PATH: "/bin", [OVERRIDE]: "/opt/x/run mcp --http" } }));
@@ -181,7 +181,7 @@ test("preflight reports a missing mcp extra", () => {
   const message = preflight(r, c);
   assert.equal(
     message,
-    'action-platform is installed without the MCP extra: run  /bin/python3 -m pip install "action-platform[mcp]"  then reconnect with /mcp\n',
+    'action-platform is installed without the MCP extra: run  /bin/python3 -m pip install "action-platform[mcp]>=0.86.0"  then reconnect with /mcp\n',
   );
 });
 
@@ -200,5 +200,31 @@ test("preflight names py -3 on windows", () => {
     withPackage: ["C:\\Windows\\py.exe"],
     withMcp: false,
   });
-  assert.match(preflight(resolve([], c), c), /run  py -3 -m pip install "action-platform\[mcp\]"/);
+  assert.match(preflight(resolve([], c), c), /run  py -3 -m pip install "action-platform\[mcp\]>=0\.86\.0"/);
+});
+
+test("uvx asks for a minimum library so a stale cached one is replaced", () => {
+  assert.equal(SPEC, `action-platform[mcp]>=${MIN_LIBRARY}`);
+  assert.match(MIN_LIBRARY, /^\d+\.\d+\.\d+$/);
+  const r = resolve([], ctx({ files: ["/bin/uvx"], vars: { PATH: "/bin" } }));
+  assert.equal(r.args[1], SPEC);
+});
+
+test("the directory manifest asks for the same minimum library", () => {
+  const manifest = require("../directory/.mcp.json");
+  assert.deepEqual(manifest.mcpServers["action-platform"].args, ["--from", SPEC, "action-platform-mcp"]);
+});
+
+test("the plugin manifest passes no empty templates variable", () => {
+  const manifest = require("../.mcp.json");
+  assert.equal(manifest.mcpServers["action-platform"].env, undefined);
+});
+
+test("empty templates variables are dropped from the server environment", () => {
+  const vars = { PATH: "/bin", ACTION_PLATFORM_TEMPLATES: "", action_platform_templates_ref: " ", ACTION_PLATFORM_TEMPLATES_REPO: "https://x/t.git" };
+  assert.deepEqual(childEnv(vars), { PATH: "/bin", ACTION_PLATFORM_TEMPLATES_REPO: "https://x/t.git" });
+});
+
+test("a set templates directory is kept", () => {
+  assert.deepEqual(childEnv({ ACTION_PLATFORM_TEMPLATES: "/srv/t" }), { ACTION_PLATFORM_TEMPLATES: "/srv/t" });
 });
