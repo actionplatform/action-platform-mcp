@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.6.1 — 2026-12-12
+
+### Bug Fixes
+- **launcher:** require a current action-platform and drop empty templates variables (#45) (#46)
+
+### Chores
+- **release:** bump the plugin manifests to 0.6.0 (#43) (#44)
+
 ## v0.6.0 — 2026-12-11
 
 ### Docs
