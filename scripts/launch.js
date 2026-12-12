@@ -6,12 +6,14 @@ const os = require("node:os");
 const path = require("node:path");
 const { spawn, spawnSync } = require("node:child_process");
 
-const SPEC = "action-platform[mcp]";
+const MIN_LIBRARY = "0.85.1";
+const SPEC = `action-platform[mcp]>=${MIN_LIBRARY}`;
 const ENTRY = "action-platform-mcp";
 const OVERRIDE = "ACTION_PLATFORM_MCP_COMMAND";
 const EARLY_EXIT_MS = 3000;
 const STDERR_LIMIT = 8192;
 const FALL_THROUGH = new Set(["EACCES", "EPERM", "ENOENT", "UNKNOWN"]);
+const UNSET_WHEN_EMPTY = ["ACTION_PLATFORM_TEMPLATES", "ACTION_PLATFORM_TEMPLATES_REF", "ACTION_PLATFORM_TEMPLATES_REPO"];
 
 const defaults = {
   platform: process.platform,
@@ -200,7 +202,7 @@ function preflight(candidate, overrides = {}) {
   const shown = py.prefix.length ? py.label : quoteForCmd(py.command);
   return (
     "action-platform is installed without the MCP extra: run  " +
-    `${shown} -m pip install "action-platform[mcp]"  then reconnect with /mcp\n`
+    `${shown} -m pip install "${SPEC}"  then reconnect with /mcp\n`
   );
 }
 
@@ -220,8 +222,18 @@ function failureMessage(result) {
   lines.push("  macOS/Linux:  curl -LsSf https://astral.sh/uv/install.sh | sh");
   lines.push("");
   lines.push(`Or set ${OVERRIDE} to a full command line that starts the server over stdio,`);
-  lines.push('for example: action-platform mcp  (after: pip install "action-platform[mcp]").');
+  lines.push(`for example: action-platform mcp  (after: pip install "${SPEC}").`);
   return lines.join("\n") + "\n";
+}
+
+function childEnv(vars) {
+  const env = { ...vars };
+
+  for (const key of Object.keys(env)) {
+    if (UNSET_WHEN_EMPTY.includes(key.toUpperCase()) && !String(env[key]).trim()) delete env[key];
+  }
+
+  return env;
 }
 
 function quoteForCmd(arg) {
@@ -235,10 +247,11 @@ function describe(candidate) {
 function launch(candidate, onFallThrough) {
   const needsShell = process.platform === "win32" && /\.(cmd|bat)$/i.test(candidate.command);
   const stdio = ["inherit", "inherit", "pipe"];
+  const env = childEnv(process.env);
   const started = Date.now();
   const child = needsShell
-    ? spawn([candidate.command, ...candidate.args].map(quoteForCmd).join(" "), { stdio, shell: true })
-    : spawn(candidate.command, candidate.args, { stdio });
+    ? spawn([candidate.command, ...candidate.args].map(quoteForCmd).join(" "), { stdio, env, shell: true })
+    : spawn(candidate.command, candidate.args, { stdio, env });
 
   let captured = "";
   child.stderr.on("data", (chunk) => {
@@ -309,7 +322,7 @@ function run(argv) {
   return started ? null : 127;
 }
 
-module.exports = { resolve, candidates, preflight, splitCommandLine, which, wellKnownUvx, failureMessage, OVERRIDE };
+module.exports = { resolve, candidates, preflight, splitCommandLine, which, wellKnownUvx, failureMessage, childEnv, OVERRIDE, SPEC, MIN_LIBRARY };
 
 if (require.main === module) {
   const code = run(process.argv.slice(2));

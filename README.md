@@ -61,7 +61,7 @@ The directory build cannot use the Node launcher, so its server entry needs `uv`
 Add to `.mcp.json` (needs [`uv`](https://docs.astral.sh/uv/)):
 
 ```json
-{ "mcpServers": { "action-platform": { "command": "uvx", "args": ["--from", "action-platform[mcp]", "action-platform-mcp"] } } }
+{ "mcpServers": { "action-platform": { "command": "uvx", "args": ["--from", "action-platform[mcp]>=0.85.1", "action-platform-mcp"] } } }
 ```
 
 Or point the client at the launcher shipped here, which finds `uvx` for you and explains what is missing when it cannot:
@@ -79,6 +79,8 @@ The Claude Code plugin starts the server through `scripts/launch.js` (needs Node
 3. `uv tool run` on PATH
 4. an installed `action-platform` (`pip install "action-platform[mcp]"`), run as `action-platform mcp`
 5. `uvx` in `~/.local/bin`, `~/.cargo/bin`, `%APPDATA%\Python\Python3*\Scripts` or `%LOCALAPPDATA%\Programs\Python\Python3*\Scripts`
+
+uvx and `uv tool run` ask for `action-platform[mcp]>=` the minimum library in `MIN_LIBRARY` (`scripts/launch.js`), so a library uvx cached long ago is replaced by a current one instead of running stale. An empty `ACTION_PLATFORM_TEMPLATES`, `ACTION_PLATFORM_TEMPLATES_REF` or `ACTION_PLATFORM_TEMPLATES_REPO` is dropped from the server's environment. Raise `MIN_LIBRARY` together with the `directory/.mcp.json` spec when the plugin needs a newer library.
 
 When none exists it writes what is missing and how to install it to stderr and exits non-zero. Codex and any other client that does not run the plugin's `.mcp.json` keep `uvx`; set `ACTION_PLATFORM_MCP_COMMAND` through the launcher, or put the full path to `uvx` in `command`.
 
