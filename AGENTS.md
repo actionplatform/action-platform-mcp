@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Rules an AI agent (or a new contributor) follows in this repo. Added by `action-platform install`; keep it current.
+Rules an agent or a contributor follows in this repo. Added by `action-platform install`; keep it current.
 
 ## Commits
 
@@ -21,3 +21,7 @@ Git-flow: work on `<kind>/<code>[-slug]` started with `action-platform branch <k
 ## Platform feedback
 
 When the Action Platform itself fails the work — a platform tool errors or answers wrongly, a refusal gives no reason you can act on, a capability is missing, or a platform flow takes far more calls than it should — call `feedback_send`. It is only for Action Platform bugs and gaps: never for this repository, your code or anyone's apps. Put no tokens, names of people, organizations, projects or apps, or repository URLs in it.
+
+## No AI references
+
+Never mention AI or AI tools in commit messages, pull request or issue text, code, comments, documentation, templates or skills: no Claude, Claude Code, Codex, Gemini, ChatGPT, Copilot, no `Co-Authored-By` trailer for an AI, no "Generated with", no "AI-assisted" badge.
