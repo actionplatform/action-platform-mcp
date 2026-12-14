@@ -223,7 +223,7 @@ Tools, prompts, local vs remote mode, toolsets, profiles and permissions: [docs/
 
 ## How it fits in Action Platform
 
-[Action Platform](https://github.com/actionplatform/action-platform) is a web app, a CLI and an MCP server on one core. This repository is the MCP server's front door for AI clients: the manifests and skills, not the server. Against a hosted platform the tools know who you are, which app the current directory is and what your token may do; cloud and service plugins such as [apx-aws-lambda](https://github.com/actionplatform/apx-aws-lambda) and [apx-dokploy](https://github.com/actionplatform/apx-dokploy) add their own tools.
+[Action Platform](https://github.com/actionplatform/action-platform) is a web app, a CLI and an MCP server on one core. This repository is the MCP server's front door for AI clients: the manifests and skills, not the server. Against a hosted platform the tools know who you are, which app the current directory is and what your token may do; cloud and service plugins such as [apx-aws](https://github.com/actionplatform/apx-aws) and [apx-dokploy](https://github.com/actionplatform/apx-dokploy) add their own tools.
 
 ## Contributing
 
