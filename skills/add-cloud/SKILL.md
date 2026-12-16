@@ -11,6 +11,8 @@ description: Attach or switch the deploy target of a project with a cloud overla
 4. Files were written to the working tree, not committed. If the project is already under git-flow, this belongs on a branch (`branches_start` with kind `chore`), then a Conventional Commit such as `chore(deploy): add aws/lambda overlay`. On a hosted platform `branches_commit` does branch, commit, push and pull request in one call (`branch_kind="chore"`, `branch_code`, `pull_request=true`).
 5. Report what was added: `DEPLOY.md` explains setup; `requirements/` holds the least-privilege IAM policy for AWS clouds.
 
+The overlay's workflow is deployed only by dispatch. A deploy starts only when the platform dispatches the target's workflow with `workflow_dispatch` (inputs `version`, without the `v`, and `registry`) on an existing release tag. A workflow triggered by `release: published` or `push: tags` starts a deploy by creating a release, which breaks the rule: never write one.
+
 ## Example
 
 ```

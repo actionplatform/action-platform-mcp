@@ -17,6 +17,8 @@ Deploy is untouched: `[deploy]` is not written. Use the add-cloud skill only if 
 
 On a hosted platform the same happens through `apps_add` with the `project` (id or slug from `projects_list`; `projects_create` when none fits — ask which), `install_type` (and `install_ci`): the platform installs into its clone and the result is committed with `branches_commit` on a `chore/<code>` branch with `pull_request=true`.
 
+An existing workflow that deploys on a release or a tag breaks the rule; flag it and propose `on: workflow_dispatch` with inputs `version` and `registry` in place of its `release` and tag `push` triggers. A deploy starts only when the platform dispatches the target's workflow with `workflow_dispatch` (inputs `version`, without the `v`, and `registry`) on an existing release tag. A workflow triggered by `release: published` or `push: tags` starts a deploy by creating a release, which breaks the rule: never write one.
+
 ## Example
 
 ```

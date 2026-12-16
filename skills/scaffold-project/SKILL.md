@@ -15,6 +15,8 @@ Local only. Pushing and clouds are separate skills.
 6. Report the path and `projects_get`. Mention that nothing was pushed.
 7. Once the repository is initialized (push-project skill does it), the CLI installs git hooks into `.git/hooks` and git-flow is enforced locally. Further work goes through the start-branch skill.
 
+A generated pipeline never deploys on a release or a tag. A deploy starts only when the platform dispatches the target's workflow with `workflow_dispatch` (inputs `version`, without the `v`, and `registry`) on an existing release tag. A workflow triggered by `release: published` or `push: tags` starts a deploy by creating a release, which breaks the rule: never write one.
+
 ## Example
 
 ```

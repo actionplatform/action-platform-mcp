@@ -27,6 +27,10 @@ They hold on the local server (`action-platform mcp`) and the hosted one (`--rem
 - Dry runs first: `releases_create`, `deployments_create`, `deployments_rollback`, `pull_requests_merge`, `branches_sync`, `releases_notes`, `apps_remove`, `apps_move`, `hub_publish`, `hub_install` and `projects_install` default to them, and the `access_*` and `security_configure` changes stay one until `apply` is true; show the result, then call again.
 - Never chain a preview and its real run in the same turn.
 
+## Deploys are dispatched
+
+- A deploy starts only when the platform dispatches the target's workflow with `workflow_dispatch` (inputs `version`, without the `v`, and `registry`) on an existing release tag. A workflow triggered by `release: published` or `push: tags` starts a deploy by creating a release, which breaks the rule: never write one. Creating a release or pushing a tag never deploys; the deploy is its own tool call (`deployments_create`), after a yes.
+
 ## Platform feedback
 
 - When the Action Platform itself fails the work — a platform tool errors unexpectedly or answers wrongly, a refusal gives no reason the agent can act on, a capability is missing, or a platform flow takes far more calls than it should — call `feedback_send` (the send-feedback skill). It is for the platform's own bugs and gaps, never for the agent's project, its code or the user's apps, and the text carries no tokens, names of people, organizations, projects or apps, or repository URLs.
