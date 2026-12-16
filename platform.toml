@@ -1,0 +1,18 @@
+[project]
+name = "action-platform-mcp"
+type = "plugin"
+language = "javascript"
+ci = "github"
+
+[source_host]
+kind = "github"
+repo = "actionplatform/action-platform-mcp"
+
+[release]
+strategy = "semver"
+changelog = "conventional"
+
+[[scopes]]
+name = "prod"
+kind = "library"
+criticality = "high"
