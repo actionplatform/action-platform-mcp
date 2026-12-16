@@ -1,5 +1,16 @@
 # Changelog
 
+## v0.6.2 — 2026-12-16
+
+### Docs
+- **skills:** teach that a deploy is dispatched, never started by a release or a tag (#54)
+- link apx-aws in the README (#52) (#53)
+- **agents:** forbid AI references (#50) (#51)
+
+### Chores
+- **platform:** declare scopes and the deploy target (#56)
+- **release:** bump the plugin manifests to 0.6.1 (#48) (#49)
+
 ## v0.6.1 — 2026-12-12
 
 ### Bug Fixes
