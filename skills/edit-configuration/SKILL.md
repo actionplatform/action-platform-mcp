@@ -14,6 +14,8 @@ Remote only (`action-platform mcp --remote`). Every edit lands in the platform's
 5. `apps_apply` (`project`, `app`, optional `overlay`, `mode`, `release`, `scope`) is the web app's Apply dialog: it applies a deploy target's overlay and starts a change run that opens an issue, commits on `chore/<issue>-<slug>` and opens the pull request. `manual` stops there (merge with `pull_requests_merge`, then `releases_create`, `deployments_create`); `automatic` merges it through the same gates and with `release` cuts a patch release, then with `scope` deploys it once readiness passes. It needs `app.configure` and `app.flow`, and `app.release` for `automatic` or `release`. `apps_change` (`run_id`) reads how the run stands. Show what it will do and wait for a yes.
 6. Report the branch, the commit sha and the pull request URL. The role must allow `app.configure`; a refused call names the missing permission.
 
+When the change touches a workflow: A deploy starts only when the platform dispatches the target's workflow with `workflow_dispatch` (inputs `version`, without the `v`, and `registry`) on an existing release tag. A workflow triggered by `release: published` or `push: tags` starts a deploy by creating a release, which breaks the rule: never write one.
+
 ## Example
 
 ```

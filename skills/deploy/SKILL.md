@@ -16,6 +16,8 @@ A deploy always ships a **release** (a tag) to a **scope** (a named destination 
 7. A `409` saying `frozen` means a freeze blocks the destination: name it (`deployments_freezes`) and stop. `waiting for approval: <id>` means an approver must decide it (`deployments_approvals`, `deployments_decide`): say so and stop. Pass `reason` when the tool takes one.
 8. `apps_diagnose` afterwards and report status; `deployments_list` shows what arrived per target and scope (`live_version`, `stale` for one running too long) and whether it was verified at the destination; `deployments_get` reads one deployment. A deploy needs `app.release` and a `release`-scoped token. Nothing here tears a deployment down: that stays on the CLI. A delivery made outside the platform is written down with `deployments_record`.
 
+The deploy is dispatched, never started by a release or a tag. A deploy starts only when the platform dispatches the target's workflow with `workflow_dispatch` (inputs `version`, without the `v`, and `registry`) on an existing release tag. A workflow triggered by `release: published` or `push: tags` starts a deploy by creating a release, which breaks the rule: never write one. A pipeline that deploys on its own from a release is observed, not run, by the platform.
+
 ## Example
 
 ```

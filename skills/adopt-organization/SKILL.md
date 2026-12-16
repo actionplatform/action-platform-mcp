@@ -18,6 +18,8 @@ Remote server (`action-platform mcp --remote`). Importing and connecting CI serv
    - A private repository whose clone answers 401: `set_app_host` with the right code host.
 6. Imported repositories without `platform.toml` are apps but not on the platform's rules yet. List them and say the platform files are installed one app at a time from the web app.
 
+A pipeline that deploys on `release: published` or `push: tags` is observed, not dispatched; flag it and propose `on: workflow_dispatch` with inputs `version` and `registry`. A deploy starts only when the platform dispatches the target's workflow with `workflow_dispatch` (inputs `version`, without the `v`, and `registry`) on an existing release tag. A workflow triggered by `release: published` or `push: tags` starts a deploy by creating a release, which breaks the rule: never write one.
+
 ## Example
 
 ```
