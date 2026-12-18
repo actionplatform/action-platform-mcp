@@ -29,13 +29,22 @@ class BuiltTree(unittest.TestCase):
     def test_the_tree_holds_only_the_plugin(self):
         top = {p.name for p in self.tree.iterdir()}
 
-        self.assertEqual(top, {".claude-plugin", ".mcp.json", "LICENSE", "README.md", "skills"})
+        self.assertEqual(top, {".claude-plugin", ".mcp.json", "LICENSE", "README.md", "hooks", "skills"})
 
     def test_no_script_and_no_agent_rules_ride_along(self):
         names = {p.name for p in self.tree.rglob("*") if p.is_file()}
 
         self.assertNotIn("AGENTS.md", names)
         self.assertFalse({n for n in names if n.endswith(".js")})
+
+    def test_the_session_hooks_ship_with_both_trees(self):
+        built = (self.tree / "hooks" / "hooks.json").read_text(encoding="utf-8")
+        source = (claude_plugin.ROOT / "hooks" / "hooks.json").read_text(encoding="utf-8")
+        events = json.loads(built)["hooks"]
+
+        self.assertEqual(built, source)
+        self.assertEqual(set(events), {"SessionStart", "SessionEnd"})
+        self.assertTrue(all(g["hooks"][0]["command"].endswith("; exit 0") for v in events.values() for g in v))
 
     def test_every_skill_keeps_its_file(self):
         folders = [p for p in (self.tree / "skills").iterdir() if p.is_dir()]
