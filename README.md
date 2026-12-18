@@ -186,6 +186,10 @@ With `uvx` only: `{"command": "uvx", "args": ["--from", "action-platform[mcp]", 
 | `manage-members` | invite, roles, remove | hosted |
 | `manage-teams` | teams, projects and team roles | hosted |
 
+## Agent session hooks
+
+The plugin ships `hooks/hooks.json`: `SessionStart` runs `action-platform agent-sessions hook start` and `SessionEnd` runs `hook stop`, so a coding session on an app is recorded on the platform once you are logged in. Each hook has a 10-second timeout and always exits 0, also when the CLI is missing or offline. Set `AP_NO_AGENT_HOOKS=1` or run `action-platform agent-sessions hook uninstall` to turn recording off.
+
 ## Try these prompts
 
 - "Create a FastAPI service called orders deployed on AWS Lambda."
