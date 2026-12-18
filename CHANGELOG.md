@@ -1,5 +1,16 @@
 # Changelog
 
+## v0.7.0 — 2026-12-18
+
+### Features
+- **plugin:** ship the agent session hooks in hooks.json (#63) (#64)
+
+### Bug Fixes
+- align the platform.toml scope with the hosted platform (#61) (#62)
+
+### Chores
+- **release:** bump the plugin manifests to 0.6.2 (#59)
+
 ## v0.6.2 — 2026-12-16
 
 ### Docs
