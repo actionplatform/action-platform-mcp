@@ -34,7 +34,7 @@ They hold on the local server (`action-platform mcp`) and the hosted one (`--rem
 ## Agent sessions
 
 - Sessions are recorded on their own where the plugin's hooks run: one opens when a coding session starts on an app and closes when it ends, and the platform adds a branch, commit, push, pull request, merge or issue made without `session_id` to the caller's newest open session on that app. Leave `session_id` out then.
-- No hook (a client that does not run them, or `AP_NO_AGENT_HOOKS=1`): call `agent_sessions_create` once when the work starts, pass the id as `session_id` to `branches_start`, `branches_push`, `pull_requests_open`, `pull_requests_merge` and `branches_issue`, and call `agent_sessions_close` with a short `summary` when the work ends. Close only a session you opened; a hook closes its own.
+- No hook (a client that does not run them, or `AP_NO_AGENT_HOOKS=1`): call `agent_sessions_create` once when the work starts, pass the id as `session_id` to `branches_start`, `branches_commit`, `branches_push`, `pull_requests_open`, `pull_requests_merge` and `branches_issue`, and call `agent_sessions_close` with a short `summary` when the work ends. Close only a session you opened; a hook closes its own.
 
 ## Platform feedback
 
