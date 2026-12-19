@@ -190,7 +190,7 @@ With `uvx` only: `{"command": "uvx", "args": ["--from", "action-platform[mcp]", 
 
 The plugin ships `hooks/hooks.json`: `SessionStart` runs `action-platform agent-sessions hook start` and `SessionEnd` runs `hook stop`, so a coding session on an app is recorded on the platform once you are logged in. Each hook has a 10-second timeout and always exits 0, also when the CLI is missing or offline. Set `AP_NO_AGENT_HOOKS=1` or run `action-platform agent-sessions hook uninstall` to turn recording off.
 
-While a session is open, the platform adds a branch, commit, push, pull request, merge or issue made without `session_id` to the caller's newest open session on that app. A client that does not run these hooks calls `agent_sessions_create` once when the work starts, passes the id as `session_id` to `branches_start`, `branches_push`, `pull_requests_open`, `pull_requests_merge` and `branches_issue`, and calls `agent_sessions_close` when the work ends. The `platform-rules` skill says the same to the agent.
+While a session is open, the platform adds a branch, commit, push, pull request, merge or issue made without `session_id` to the caller's newest open session on that app. A client that does not run these hooks calls `agent_sessions_create` once when the work starts, passes the id as `session_id` to `branches_start`, `branches_commit`, `branches_push`, `pull_requests_open`, `pull_requests_merge` and `branches_issue`, and calls `agent_sessions_close` when the work ends. The `platform-rules` skill says the same to the agent.
 
 ## Try these prompts
 
