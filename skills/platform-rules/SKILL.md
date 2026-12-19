@@ -31,6 +31,11 @@ They hold on the local server (`action-platform mcp`) and the hosted one (`--rem
 
 - A deploy starts only when the platform dispatches the target's workflow with `workflow_dispatch` (inputs `version`, without the `v`, and `registry`) on an existing release tag. A workflow triggered by `release: published` or `push: tags` starts a deploy by creating a release, which breaks the rule: never write one. Creating a release or pushing a tag never deploys; the deploy is its own tool call (`deployments_create`), after a yes.
 
+## Agent sessions
+
+- Sessions are recorded on their own where the plugin's hooks run: one opens when a coding session starts on an app and closes when it ends, and the platform adds a branch, commit, push, pull request, merge or issue made without `session_id` to the caller's newest open session on that app. Leave `session_id` out then.
+- No hook (a client that does not run them, or `AP_NO_AGENT_HOOKS=1`): call `agent_sessions_create` once when the work starts, pass the id as `session_id` to `branches_start`, `branches_push`, `pull_requests_open`, `pull_requests_merge` and `branches_issue`, and call `agent_sessions_close` with a short `summary` when the work ends. Close only a session you opened; a hook closes its own.
+
 ## Platform feedback
 
 - When the Action Platform itself fails the work — a platform tool errors unexpectedly or answers wrongly, a refusal gives no reason the agent can act on, a capability is missing, or a platform flow takes far more calls than it should — call `feedback_send` (the send-feedback skill). It is for the platform's own bugs and gaps, never for the agent's project, its code or the user's apps, and the text carries no tokens, names of people, organizations, projects or apps, or repository URLs.
