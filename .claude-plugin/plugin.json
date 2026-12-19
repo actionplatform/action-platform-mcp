@@ -1,0 +1,35 @@
+{
+  "name": "action-platform",
+  "displayName": "Action Platform",
+  "version": "0.7.0",
+  "description": "Scaffold, release and deploy from Claude with git-flow rules: templates, clouds, services and approval-first skills.",
+  "author": {
+    "name": "Action Platform",
+    "url": "https://github.com/actionplatform"
+  },
+  "homepage": "https://github.com/actionplatform/action-platform-mcp",
+  "repository": "https://github.com/actionplatform/action-platform-mcp",
+  "license": "Apache-2.0",
+  "keywords": [
+    "scaffold",
+    "devops",
+    "ci",
+    "cd",
+    "deploy",
+    "release",
+    "git-flow",
+    "aws",
+    "lambda",
+    "docker",
+    "mcp",
+    "model-context-protocol",
+    "claude-code"
+  ],
+  "documentationUrl": "https://github.com/actionplatform/action-platform/blob/master/docs/use_mcp.md",
+  "supportUrl": "https://github.com/actionplatform/action-platform/issues",
+  "privacyPolicyUrl": "https://actionplatform.io/privacy",
+  "termsOfServiceUrl": "https://actionplatform.io/terms",
+  "icon": "./.claude-plugin/icon.png",
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json"
+}
